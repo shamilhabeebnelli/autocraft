@@ -15,6 +15,12 @@ test("a bare value that is no number, date or boolean is refused", () => {
   for (const v of ["abc", "01", "1__0", "_1", "1.", ".5", "0x", "-0x1", "0b102", "true1", "+inf1", "1-2", "2020-13-45", "24:00:00"]) bad(`a = ${v}\n`);
 });
 
+test("a date must be a real calendar day", () => {
+  for (const v of ["2023-02-29", "1900-02-29", "2024-04-31", "2023-11-31", "2023-02-29T07:32:00Z"]) bad(`a = ${v}\n`);
+  assert.equal(ok("a = 2024-02-29\n").a, "2024-02-29");
+  assert.equal(ok("a = 2000-02-29\n").a, "2000-02-29");
+});
+
 test("an inline table may end with a comma", () => {
   assert.deepEqual({ ...(ok("a = {b = 1, c = 2,}\n").a as object) }, { b: "1", c: "2" });
   assert.deepEqual({ ...(ok("a = {\n  b = 1,\n}\n").a as object) }, { b: "1" });

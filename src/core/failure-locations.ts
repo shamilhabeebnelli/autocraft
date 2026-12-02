@@ -23,8 +23,6 @@ const CHECKOUT = /^(?:\/|[A-Za-z]:[/\\])(?:.*?[/\\])?(?:work|a)[/\\][^/\\]+[/\\]
 
 /** A path inside the repo, or null: relative, no `..`, no option-like or odd characters, not a dependency's source. */
 export function repoPath(raw: string): string | null {
-  // A dependency's source is judged before the checkout prefix is cut: a crate directory named `work` or `a` would pass for one.
-  if (/(^|[/\\])\.(cargo|rustup)[/\\]/.test(raw)) return null;
   const p = raw.replace(CHECKOUT, "").replace(/\\/g, "/");
   if (!/^[A-Za-z0-9_][A-Za-z0-9_./-]{0,250}$/.test(p)) return null;
   if (p.split("/").some((part) => part === ".." || part === "." || part === "")) return null;

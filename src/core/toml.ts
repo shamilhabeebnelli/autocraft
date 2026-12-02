@@ -18,8 +18,16 @@ const FLOAT = new RegExp(`^(?:[+-]?(?:inf|nan)|[+-]?${DEC}(?:\\.[0-9](?:_?[0-9])
 const DATE = "(?:[0-9]{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])";
 const TIME = "(?:[01][0-9]|2[0-3]):[0-5][0-9](?::(?:[0-5][0-9]|60)(?:\\.[0-9]+)?)?";
 const DATETIME = new RegExp(`^(?:${DATE}(?:[Tt ]${TIME}(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?)?|${TIME})$`);
+/** A date the format matched still needs a real calendar day: February has 29 days only in a leap year. */
+const realDate = (raw: string): boolean => {
+  const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})/.exec(raw);
+  if (!m) return true;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const feb = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28;
+  return day <= (month === 2 ? feb : [31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]);
+};
 /** A number or date-time as TOML spells it; the reader keeps these as text but refuses text that is none of them. */
-const isScalar = (raw: string): boolean => INTEGER.test(raw) || FLOAT.test(raw) || DATETIME.test(raw);
+const isScalar = (raw: string): boolean => INTEGER.test(raw) || FLOAT.test(raw) || (DATETIME.test(raw) && realDate(raw));
 /** Control characters other than tab are not allowed in a string or a comment (newlines only where the string form takes them). */
 const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f]/;
 
